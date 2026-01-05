@@ -1,38 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import type { User } from '../types'
-import { loginUser, registerUser, getUser } from '../storage/userRepo'
+
+const LOCAL_USER: User = {
+  id: 'local_user',
+  username: '我',
+  passwordHash: '',
+  createdAt: Date.now()
+}
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user] = useState<User | null>(LOCAL_USER)
+  const [loading] = useState(false)
 
-  useEffect(() => {
-    const storedId = localStorage.getItem('userId')
-    if (storedId) {
-      getUser(storedId).then(u => {
-        if (u) setUser(u)
-        setLoading(false)
-      })
-    } else {
-      setLoading(false)
-    }
-  }, [])
-
+  // 空实现，保持兼容性或供后续扩展
   async function login(username: string, passwordHash: string) {
-    const u = await loginUser(username, passwordHash)
-    setUser(u)
-    localStorage.setItem('userId', u.id)
+    console.log('Login ignored in local mode', username)
   }
 
   async function register(username: string, passwordHash: string) {
-    const u = await registerUser(username, passwordHash)
-    setUser(u)
-    localStorage.setItem('userId', u.id)
+    console.log('Register ignored in local mode', username)
   }
 
   function logout() {
-    setUser(null)
-    localStorage.removeItem('userId')
+    console.log('Logout ignored in local mode')
   }
 
   return { user, loading, login, register, logout }

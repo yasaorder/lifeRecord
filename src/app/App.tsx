@@ -8,14 +8,14 @@ import { StatsPanel } from '../components/StatsPanel'
 import { StatsView } from '../components/StatsView'
 import { SetupView } from '../components/SetupView'
 import { VideoGenerator } from '../components/YearVideoGenerator'
-import { AuthView } from '../components/AuthView'
 import { calcLifeProgress } from '../domain/life'
 import { getWeekDateRange } from '../domain/week'
 
 type ViewMode = 'life' | 'year' | 'month'
 
 export default function App() {
-  const { user, loading, login, register, logout } = useAuth()
+  // 单机模式，user 永远存在且固定
+  const { user, loading } = useAuth()
   const { profile, gridData, updateProfile, totalWeeks, livedWeeks, days, daysMap, reloadDays } = useLife(user?.id)
   
   const [viewMode, setViewMode] = useState<ViewMode>('life')
@@ -42,16 +42,13 @@ export default function App() {
       const m = String(currentMonth + 1).padStart(2, '0')
       return days.filter(d => d.date.startsWith(`${currentYear}-${m}-`))
     }
-    // life view use all (or maybe filter by year? logic TBD)
-    // for video gen in life view, we might want to show all or select year
     return days 
   }, [days, viewMode, currentYear, currentMonth])
 
   if (loading) return <div>Loading...</div>
 
-  if (!user) {
-    return <AuthView onLogin={login} onRegister={register} />
-  }
+  // user 理论上不为空，但为了类型安全保留检查，或者直接假设存在
+  if (!user) return null
 
   if (!profile) {
     return (
@@ -61,17 +58,11 @@ export default function App() {
 
   function handleCellClick(indexOrDate: number | string) {
     if (typeof indexOrDate === 'number') {
-      // Week click (Life View) -> Open first day of that week? 
-      // 或者我们可以弹出一个周摘要，但现在编辑器是 DayEditor
-      // 策略：点击周格子 -> 打开该周周一的编辑器
-      // 或者：LifeView 应该切换到该周的 WeekView (暂无)，或者跳转到该周所在的 MonthView?
-      // 简单起见：打开该周周一
       const { start } = getWeekDateRange(new Date(profile!.birthDate), indexOrDate)
       const dateStr = start.toISOString().split('T')[0]
       setEditingDate(dateStr)
       setEditorOpen(true)
     } else {
-      // Date click
       setEditingDate(indexOrDate)
       setEditorOpen(true)
     }
@@ -82,8 +73,7 @@ export default function App() {
       {/* Header Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 18 }}>{user.username} 的人生记录</h2>
-          <button onClick={logout} style={{ fontSize: 12, border: 'none', background: 'none', color: '#666', cursor: 'pointer', textDecoration: 'underline' }}>退出</button>
+          <h2 style={{ margin: 0, fontSize: 18 }}>人生记录</h2>
         </div>
         
         <div style={{ display: 'flex', gap: 4, background: '#f5f5f5', padding: 4, borderRadius: 8 }}>
